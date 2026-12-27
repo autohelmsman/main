@@ -1,0 +1,13 @@
+syntax = "proto2";
+
+package auto_helmsman.localization;
+
+import "modules/common/proto/header.proto";
+import "modules/localization/proto/pose.proto";
+
+message CorrectedImu {
+  optional auto_helmsman.common.Header header = 1;
+
+  // Inertial Measurement Unit(IMU)
+  optional auto_helmsman.localization.Pose imu = 3;
+}

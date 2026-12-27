@@ -1,0 +1,10 @@
+syntax = "proto2";
+package auto_helmsman.guardian;
+
+import "modules/common/proto/header.proto";
+import "modules/control/proto/control_cmd.proto";
+
+message GuardianCommand {
+  optional auto_helmsman.common.Header header = 1;
+  optional auto_helmsman.control.ControlCommand control_command = 2;
+  }

@@ -1,0 +1,127 @@
+/******************************************************************************
+ * Copyright 2018 The Apollo Authors. All Rights Reserved.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *****************************************************************************/
+
+/**
+ * @file
+ */
+
+#ifndef MODULES_DRIVERS_RADAR_RACOBIT_RADAR_RACOBIT_RADAR_CANBUS_H_
+#define MODULES_DRIVERS_RADAR_RACOBIT_RADAR_RACOBIT_RADAR_CANBUS_H_
+
+#include <memory>
+#include <string>
+#include <utility>
+#include <vector>
+
+#include "modules/common/adapters/adapter_manager.h"
+#include "modules/common/adapters/proto/adapter_config.pb.h"
+#include "modules/common/auto_helmsman_app.h"
+#include "modules/common/macro.h"
+#include "modules/common/monitor_log/monitor_log_buffer.h"
+#include "modules/common/time/time.h"
+#include "modules/common/util/util.h"
+#include "modules/control/proto/control_cmd.pb.h"
+#include "modules/drivers/canbus/can_client/can_client.h"
+#include "modules/drivers/canbus/can_client/can_client_factory.h"
+#include "modules/drivers/canbus/can_comm/can_receiver.h"
+#include "modules/drivers/canbus/can_comm/can_sender.h"
+#include "modules/drivers/canbus/can_comm/message_manager.h"
+#include "modules/drivers/canbus/proto/can_card_parameter.pb.h"
+#include "modules/drivers/canbus/proto/sensor_canbus_conf.pb.h"
+#include "modules/drivers/canbus/sensor_gflags.h"
+#include "modules/drivers/proto/racobit_radar.pb.h"
+#include "modules/drivers/radar/racobit_radar/protocol/radar_config_200.h"
+#include "modules/drivers/radar/racobit_radar/racobit_radar_message_manager.h"
+#include "ros/include/ros/ros.h"
+
+/**
+ * @namespace auto_helmsman::drivers
+ * @brief auto_helmsman::drivers
+ */
+namespace auto_helmsman {
+namespace drivers {
+namespace racobit_radar {
+
+/**
+ * @class RacobitRadarCanbus
+ *
+ * @brief template of canbus-based sensor module main class (e.g.,
+ * racobit_radar).
+ */
+
+using auto_helmsman::common::ErrorCode;
+using auto_helmsman::common::Status;
+using auto_helmsman::common::adapter::AdapterConfig;
+using auto_helmsman::common::adapter::AdapterManager;
+using auto_helmsman::common::monitor::MonitorMessageItem;
+using auto_helmsman::common::time::Clock;
+using auto_helmsman::drivers::canbus::CanClient;
+using auto_helmsman::drivers::canbus::CanClientFactory;
+using auto_helmsman::drivers::canbus::CanReceiver;
+using auto_helmsman::drivers::canbus::SenderMessage;
+using auto_helmsman::drivers::canbus::SensorCanbusConf;
+
+class RacobitRadarCanbus : public auto_helmsman::common::AutoHelmsmanApp {
+ public:
+  // TODO(lizh): check whether we need a new msg item, say
+  // MonitorMessageItem::SENSORCANBUS
+  RacobitRadarCanbus()
+      : monitor_logger_(
+            auto_helmsman::common::monitor::MonitorMessageItem::CANBUS) {}
+
+  /**
+   * @brief obtain module name
+   * @return module name
+   */
+  std::string Name() const override;
+
+  /**
+   * @brief module initialization function
+   * @return initialization status
+   */
+  auto_helmsman::common::Status Init() override;
+
+  /**
+   * @brief module start function
+   * @return start status
+   */
+  auto_helmsman::common::Status Start() override;
+
+  /**
+   * @brief module stop function
+   */
+  void Stop() override;
+
+ private:
+  void PublishSensorData();
+  Status OnError(const std::string& error_msg);
+  void RegisterCanClients();
+  auto_helmsman::common::ErrorCode ConfigureRadar();
+
+  RacobitRadarConf racobit_radar_conf_;
+  std::shared_ptr<CanClient> can_client_;
+  CanReceiver<RacobitRadar> can_receiver_;
+  std::unique_ptr<RacobitRadarMessageManager> sensor_message_manager_;
+
+  int64_t last_timestamp_ = 0;
+  auto_helmsman::common::monitor::MonitorLogger monitor_logger_;
+};
+
+}  // namespace racobit_radar
+}  // namespace drivers
+}  // namespace auto_helmsman
+
+#endif  // MODULES_DRIVERS_RADAR_RACOBIT_RADAR_RACOBIT_RADAR_CANBUS_H_

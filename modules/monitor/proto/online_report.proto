@@ -1,0 +1,11 @@
+syntax = "proto2";
+
+package auto_helmsman.monitor;
+
+import "modules/common/vehicle_state/proto/vehicle_state.proto";
+import "modules/data/proto/static_info.proto";
+
+message VehicleStateReport {
+  optional auto_helmsman.data.VehicleInfo vehicle_info = 1;
+  optional auto_helmsman.common.VehicleState vehicle_state = 2;
+}

@@ -1,0 +1,7 @@
+syntax = "proto2";
+
+package auto_helmsman.dreamview;
+
+message PointCloud {
+  repeated float num = 1;
+}
